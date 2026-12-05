@@ -4,9 +4,9 @@ $slug=active_template_slug();$sections=studio_sections();$themes=installed_templ
 if($_SERVER['REQUEST_METHOD']==='POST'){
  verify_csrf();
  $action=(string)($_POST['action']??'save');
- if($action==='reset'){$config=studio_defaults();}
+ if($action==='reset'){$config=studio_defaults($slug);}
  else {
-  $config=studio_normalize(['primary'=>$_POST['primary']??'', 'accent'=>$_POST['accent']??'', 'surface'=>$_POST['surface']??'', 'ink'=>$_POST['ink']??'', 'font'=>$_POST['font']??'', 'radius'=>$_POST['radius']??'', 'content_width'=>$_POST['content_width']??'', 'card_columns'=>$_POST['card_columns']??'', 'hero_height'=>$_POST['hero_height']??'', 'header_style'=>$_POST['header_style']??'', 'hide'=>$_POST['hide']??[], 'order'=>array_filter(explode(',',(string)($_POST['order']??'')))]);
+  $config=studio_normalize(['primary'=>$_POST['primary']??'', 'accent'=>$_POST['accent']??'', 'surface'=>$_POST['surface']??'', 'ink'=>$_POST['ink']??'', 'font'=>$_POST['font']??'', 'radius'=>$_POST['radius']??'', 'content_width'=>$_POST['content_width']??'', 'card_columns'=>$_POST['card_columns']??'', 'hero_height'=>$_POST['hero_height']??'', 'header_style'=>$_POST['header_style']??'', 'hide'=>$_POST['hide']??[], 'order'=>array_filter(explode(',',(string)($_POST['order']??'')))], $slug);
  }
  save_setting('studio_theme_'.$slug,json_encode($config,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
  audit_log('theme_studio.saved','template',$slug,['action'=>$action]);

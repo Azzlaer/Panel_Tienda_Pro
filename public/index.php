@@ -59,22 +59,40 @@ require __DIR__.'/../partials/header.php';
 <link rel="stylesheet" href="<?=url('assets/css/home-slider.css')?>?v=4">
 <script src="<?=url('assets/js/home-slider.js')?>?v=4" defer></script>
 <?php else: ?>
-<section data-studio-section="hero" class="urban-hero" style="background-image:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.72)),url('<?=e(setting('home_cover','assets/cover.svg'))?>')">
+<?php $homeCover = setting('home_cover', 'assets/cover.svg'); ?>
+<?php if($isEditorial): ?>
+<section data-studio-section="hero" class="urban-hero editorial-hero">
+  <div class="urban-hero-copy">
+    <span class="urban-kicker"><?=e(setting('home_kicker','COMERCIO LOCAL'))?></span>
+    <h1><?=e(setting('home_title', $siteName))?></h1>
+    <p><?=e(setting('home_description',setting('site_tagline','Descubre artículos y servicios de comercios locales.')))?></p>
+    <div class="hero-actions">
+      <a class="btn urban-btn" href="#catalogo">Explorar vitrina <span aria-hidden="true">→</span></a>
+      <?php if(!user()&&setting('home_show_register','1')==='1'):?><a class="btn urban-btn ghost" href="register.php">Registrar mi vitrina</a><?php endif;?>
+    </div>
+  </div>
+  <div class="editorial-hero-media">
+    <img src="<?=e($homeCover === 'assets/cover.svg' || $homeCover === '' ? public_asset_url('templates/urban-pro/assets/editorial-cover.webp') : url($homeCover))?>" alt="" fetchpriority="high" width="1200" height="800">
+  </div>
+</section>
+<?php else: ?>
+<section data-studio-section="hero" class="urban-hero" style="background-image:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.72)),url('<?=e($homeCover)?>')">
   <div class="urban-hero-copy"><span class="urban-kicker"><?=e(setting('home_kicker','TIENDAS LOCALES · GRANDES HISTORIAS'))?></span><h1><?=e(setting('home_title',setting('site_name',APP_NAME)))?></h1><p><?=e(setting('home_description',setting('site_tagline','Explora artículos y servicios publicados y contacta directamente a cada anunciante.')))?></p><div class="hero-actions"><a class="btn urban-btn" href="#catalogo">🔎 Explorar vitrina</a><?php if(!user()&&setting('home_show_register','1')==='1'):?><a class="btn urban-btn ghost" href="register.php">🏪 Registrar mi vitrina</a><?php endif;?></div></div>
 </section>
 <?php endif; ?>
+<?php endif; ?>
 
-<?php if($cats): ?><section data-studio-section="categories" class="urban-category-grid"><?php foreach(array_slice($cats,0,3) as $c):?><a class="urban-category-card" href="?cat=<?=$c['id']?>" style="background-image:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.05)),url('<?=url($c['cover_image']?:'assets/cover.svg')?>')"><span><?=e($c['icon']?:'📦')?> <?=e($c['name'])?></span><small><?=$c['total']?> publicaciones</small></a><?php endforeach;?></section><?php endif;?>
+<?php if($cats): ?><section data-studio-section="categories" class="urban-category-grid"><?php foreach(array_slice($cats,0,3) as $c):?><a class="urban-category-card" href="?cat=<?=$c['id']?>" style="background-image:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.05)),url('<?=url($c['cover_image']?:'assets/cover.svg')?>')"><span><?php if(!$isEditorial):?><?=e($c['icon']?:'📦')?> <?php endif;?><?=e($c['name'])?></span><small><?=$c['total']?> <?=((int)$c['total'] === 1 ? 'publicación' : 'publicaciones')?></small></a><?php endforeach;?></section><?php endif;?>
 
 <?=adsense('home')?>
 
 <section data-studio-section="catalog" class="urban-catalog-tools" id="catalogo">
 <form method="get" class="urban-filter-form">
- <div class="urban-filter-search"><label>Buscar</label><input name="q" value="<?=e($q)?>" placeholder="Artículo, servicio, tienda, comuna..."></div>
- <div><label>Categoría</label><select name="cat"><option value="0">Todas</option><?php foreach($cats as $c):?><option value="<?=$c['id']?>" <?=$cat===(int)$c['id']?'selected':''?>><?=e($c['icon'].' '.$c['name'])?></option><?php endforeach;?></select></div>
- <div><label>Precio desde</label><input type="number" min="0" step="1000" name="min_price" value="<?=$minPrice?:''?>" placeholder="$0"></div>
- <div><label>Precio hasta</label><input type="number" min="0" step="1000" name="max_price" value="<?=$maxPrice?:''?>" placeholder="Sin tope"></div>
- <div><label>Ordenar</label><select name="sort"><option value="recent" <?=$sort==='recent'?'selected':''?>>Más recientes</option><option value="popular" <?=$sort==='popular'?'selected':''?>>Más vistos</option><option value="price_asc" <?=$sort==='price_asc'?'selected':''?>>Menor precio</option><option value="price_desc" <?=$sort==='price_desc'?'selected':''?>>Mayor precio</option></select></div>
+ <div class="urban-filter-search"><label for="catalog-q">Buscar</label><input id="catalog-q" name="q" value="<?=e($q)?>" placeholder="Artículo, servicio, tienda, comuna..."></div>
+ <div><label for="catalog-cat">Categoría</label><select id="catalog-cat" name="cat"><option value="0">Todas</option><?php foreach($cats as $c):?><option value="<?=$c['id']?>" <?=$cat===(int)$c['id']?'selected':''?>><?=e($c['icon'].' '.$c['name'])?></option><?php endforeach;?></select></div>
+ <div><label for="catalog-min_price">Precio desde</label><input id="catalog-min_price" type="number" min="0" step="1000" name="min_price" value="<?=$minPrice?:''?>" placeholder="$0"></div>
+ <div><label for="catalog-max_price">Precio hasta</label><input id="catalog-max_price" type="number" min="0" step="1000" name="max_price" value="<?=$maxPrice?:''?>" placeholder="Sin tope"></div>
+ <div><label for="catalog-sort">Ordenar</label><select id="catalog-sort" name="sort"><option value="recent" <?=$sort==='recent'?'selected':''?>>Más recientes</option><option value="popular" <?=$sort==='popular'?'selected':''?>>Más vistos</option><option value="price_asc" <?=$sort==='price_asc'?'selected':''?>>Menor precio</option><option value="price_desc" <?=$sort==='price_desc'?'selected':''?>>Mayor precio</option></select></div>
  <div class="urban-filter-actions"><button class="btn urban-btn">🔎 Buscar</button><a href="index.php#catalogo">Limpiar</a></div>
 </form>
 <div class="urban-results-summary"><b><?=number_format($totalProducts)?></b> publicaciones encontradas<?php if($q!==''):?> para <strong>“<?=e($q)?>”</strong><?php endif;?></div>
