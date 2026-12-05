@@ -22,7 +22,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 require __DIR__.'/../partials/header.php';
 ?>
 <section class="login-pro-wrap">
-  <div class="login-pro-visual" style="background-image:linear-gradient(135deg,rgba(11,24,39,.90),rgba(37,99,235,.60)),url('<?=e(setting('home_cover','assets/cover.svg'))?>')">
+  <?php $loginCover = setting('home_cover', 'assets/cover.svg'); ?>
+  <?php if ($isEditorial && ($loginCover === '' || $loginCover === 'assets/cover.svg')) {
+      $loginCover = public_asset_url('templates/urban-pro/assets/editorial-cover.webp');
+  } ?>
+  <div class="login-pro-visual" style="background-image:var(--login-overlay,linear-gradient(135deg,rgba(11,24,39,.90),rgba(37,99,235,.60))),url('<?=e($loginCover)?>')">
     <div class="login-pro-brand"><span><?=e(setting('logo_icon','🛍️'))?></span><b><?=e(setting('site_name',APP_NAME))?></b></div>
     <div class="login-pro-copy"><span class="login-kicker">COMERCIO LOCAL · CONFIANZA REAL</span><h1>Administra tu negocio desde un solo lugar.</h1><p>Publica artículos, conversa con la comunidad y potencia la visibilidad de tu local en Chile.</p><div class="login-benefits"><span>✓ Perfil comercial</span><span>✓ Catálogo multimedia</span><span>✓ Contacto directo</span></div></div>
   </div>
